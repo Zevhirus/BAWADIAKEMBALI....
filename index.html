@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ekskulpedia - SMAN 11 Makassar (Admin Visual Customizer)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=300;400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; scroll-behavior: smooth; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col">
+
+    <!-- Top Navbar -->
+    <nav class="bg-[#0f172a] text-white px-6 py-4 flex justify-between items-center shadow-md sticky top-0 z-30">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center font-extrabold text-base shadow-inner shadow-blue-400">11</div>
+            <div>
+                <span class="font-bold text-sm tracking-wide block leading-none">EKSKULPEDIA</span>
+                <span class="text-[10px] text-blue-400">SMA Negeri 11 Makassar</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-6">
+            <div class="hidden md:flex items-center gap-5 text-xs font-semibold">
+                <a href="#beranda" class="hover:text-blue-400 transition-colors">Beranda</a>
+                <a href="#berita-section" class="hover:text-blue-400 transition-colors">Berita Utama</a>
+                <a href="#sub-menu-ekskul" class="hover:text-blue-400 transition-colors">Ekstrakurikuler</a>
+            </div>
+            <div id="nav-auth-section">
+                <button id="btn-open-login" class="bg-blue-600 hover:bg-blue-700 text-xs font-bold px-4 py-2 rounded-xl transition-all flex items-center gap-1.5 shadow-md shadow-blue-600/20">
+                    <i class="fa-solid fa-right-to-bracket"></i> Login Akun Eskul
+                </button>
+            </div>
+        </div>
+    </nav>
+
+       <header id="beranda" class="relative overflow-hidden bg-gradient-to-br from-blue-900 via-blue-950 to-slate-950 text-white py-14 px-6 text-center shadow-lg border-b border-blue-900/50">
+        <div class="absolute inset-0 opacity-10">
+            <div class="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] rounded-full bg-blue-500 filter blur-[100px]"></div>
+            <div class="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] rounded-full bg-sky-400 filter blur-[100px]"></div>
+        </div>
+        <div class="relative z-10 max-w-3xl mx-auto space-y-4">
+            <span class="inline-block bg-blue-600/30 backdrop-blur-md text-sky-400 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider border border-blue-500/30">Pembaruan: Dukungan Multi-Pembina & Multi-Prestasi</span>
+            <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-100 to-sky-200 bg-clip-text text-transparent">Ekskulpedia SMANSES</h1>
+        </div>
+    </header>
+
+    <!-- ====== PANEL DASHBOARD ADMIN ====== -->
+    <div id="dashboard-pengurus" class="max-w-6xl mx-auto w-full px-6 mt-8 hidden space-y-6">
+        <div class="flex border-b border-slate-200 gap-2">
+            <button id="btn-tab-post" class="px-4 py-2 text-xs font-bold border-b-2 border-emerald-600 text-emerald-700"> Unggah Berita/Dokumen</button>
+            <button id="btn-tab-profile" class="px-4 py-2 text-xs font-medium text-slate-500 hover:text-slate-800"> Edit Profil & Tampilan Kustom</button>
+        </div>
+
+        <!-- Wadah Pilihan Ekskul (Super Admin Only) -->
+        <div id="superadmin-selector-box" class="bg-blue-50 border border-blue-200 rounded-2xl p-4 hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h4 class="text-xs font-bold text-blue-900">Mode Kontrol Super Admin</h4>
+                <p class="text-[11px] text-blue-700">Pilih organisasi/ekskul yang ingin kamu kelola saat ini melalui menu di samping.</p>
+            </div>
+            <select id="superadmin-target-select" class="bg-white border border-blue-300 text-xs font-semibold px-3 py-2 rounded-xl focus:outline-blue-600 text-slate-700 max-w-xs w-full"></select>
+        </div>
+
+        <!-- PANEL 1: UNGGAH BERITA -->
+        <div id="panel-unggah-berita" class="bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 text-white border border-slate-800 rounded-2xl p-6 shadow-xl">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b border-slate-800 pb-4 mb-4">
+                <div>
+                    <h2 class="text-base font-bold text-slate-200">Panel Kontrol: <span id="dash-nama-eskul" class="underline text-blue-400"></span></h2>
+                    <p class="text-[11px] text-slate-400">Publikasikan pengumuman, program kerja, atau dokumen penting ke timeline umum.</p>
+                </div>
+                <button onclick="window.location.reload()" class="text-xs font-bold text-red-400 bg-red-950/40 hover:bg-red-900/40 px-4 py-2 rounded-xl border border-red-900/50">Logout</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                <div class="md:col-span-4"><label class="block text-[10px] font-bold text-slate-400 mb-1">Judul Postingan</label><input type="text" id="news-title-input" class="bg-white/5 border border-slate-800 rounded-xl px-3 py-2 text-xs w-full text-white focus:outline-blue-500"></div>
+                <div class="md:col-span-5"><label class="block text-[10px] font-bold text-slate-400 mb-1">Isi Berita / Keterangan</label><textarea id="news-content-input" rows="1" class="bg-white/5 border border-slate-800 rounded-xl px-3 py-2 text-xs w-full text-white focus:outline-blue-500"></textarea></div>
+                <div class="md:col-span-3 flex flex-col justify-end">
+                    <label class="block text-[10px] font-bold text-slate-400 mb-1">Link Berkas (Opsional)</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="news-link-input" placeholder="https://drive.google.com/..." class="bg-white/5 border border-slate-800 rounded-xl px-3 py-2 text-xs w-full text-white focus:outline-blue-500">
+                        <button id="btn-submit-news" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-4 rounded-xl text-xs"><i class="fa-solid fa-share"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL 2: EDIT PROFIL & KUSTOMISASI VISUAL -->
+        <div id="panel-edit-profil" class="bg-white border border-slate-200 rounded-2xl p-6 shadow-md hidden space-y-4">
+            <div class="border-b pb-3">
+                <h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-wand-magic-sparkles text-blue-600 mr-1"></i> Kustomisasi Data & Desain Tema Kartu</h3>
+                <p class="text-[11px] text-slate-400">Kamu bisa mengubah informasi teks sekaligus mengganti warna branding visual organisasi secara real-time.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                
+                <!-- BAGIAN DESIGN TEMA WARNA (BARU) -->
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1"> Pilih Warna Tema Utama Organisasi</label>
+                        <select id="edit-warna-tema" class="w-full px-3 py-2 border bg-white rounded-xl text-xs font-semibold focus:outline-blue-600 text-slate-700">
+                            <option value="bg-blue-600|text-blue-600|bg-blue-50 text-blue-600">🔵 Biru Elegan (OSIS Style)</option>
+                            <option value="bg-emerald-600|text-emerald-600|bg-emerald-50 text-emerald-600">🟢 Hijau Sportif / Emerald</option>
+                            <option value="bg-red-600|text-red-600|bg-red-50 text-red-600">🔴 Merah Berani / Tapak Suci</option>
+                            <option value="bg-amber-500|text-amber-600|bg-amber-50 text-amber-600">🟡 Kuning Emas / Sunrise Seni</option>
+                            <option value="bg-orange-600|text-orange-600|bg-orange-50 text-orange-600">🟠 Jingga Pramuka / Impesa</option>
+                            <option value="bg-purple-600|text-purple-600|bg-purple-50 text-purple-600">🟣 Ungu Kreatif / Royal</option>
+                            <option value="bg-teal-600|text-teal-600|bg-teal-50 text-teal-600">🔷 Toska Islami / Ikrambi</option>
+                            <option value="bg-sky-700|text-sky-700|bg-sky-50 text-sky-700">💎 Biru Langit Paskibra</option>
+                            <option value="bg-rose-600|text-rose-600|bg-rose-50 text-rose-600">🌹 Merah Muda PMR Wira</option>
+                            <option value="bg-slate-700|text-slate-700|bg-slate-100 text-slate-700">⚫ Hitam Abu-Abu Premium</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1"> Pilih Ikon Simbol (FontAwesome)</label>
+                        <select id="edit-ikon-tema" class="w-full px-3 py-2 border bg-white rounded-xl text-xs font-semibold focus:outline-blue-600 text-slate-700">
+                            <option value="fa-users-gear">👥 Komunitas / Manajemen (OSIS)</option>
+                            <option value="fa-gavel">⚖️ Hukum / Legislatif (MPK)</option>
+                            <option value="fa-palette">🎨 Seni / Kreativitas (Sunrise)</option>
+                            <option value="fa-soccer-ball">⚽ Sepak Bola / Futsal</option>
+                            <option value="fa-basketball-ball">🏀 Bola Basket</option>
+                            <option value="fa-campground">⛺ Tenda / Pramuka</option>
+                            <option value="fa-mosque">🕌 Masjid / Rohis</option>
+                            <option value="fa-flag">🚩 Bendera / Paskibra</option>
+                            <option value="fa-briefcase-medical">🏥 Medis / PMR Kesehatan</option>
+                            <option value="fa-code">💻 Pemrograman / Web Code</option>
+                            <option value="fa-microchip">🔌 Perangkat Komputer / IT Hardware</option>
+                            <option value="fa-hand-fist">✊ Kepalan Tangan / Bela Diri</option>
+                            <option value="fa-user-ninja">🥷 Martial Arts / Karate</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- FORM INPUT DATA TEKS -->
+                <div class="md:col-span-2"><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Link Foto / Logo Banner Eskul</label><input type="text" id="edit-foto" placeholder="https://..." class="w-full px-3 py-2 border rounded-xl text-xs focus:outline-blue-600"></div>
+                <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Nama Pembina</label><input type="text" id="edit-pembina" class="w-full px-3 py-2 border rounded-xl text-xs focus:outline-blue-600"></div>
+                <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Nama Ketua</label><input type="text" id="edit-ketua" class="w-full px-3 py-2 border rounded-xl text-xs focus:outline-blue-600"></div>
+                <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Jumlah Anggota Aktif</label><input type="text" id="edit-anggota" class="w-full px-3 py-2 border rounded-xl text-xs focus:outline-blue-600"></div>
+                <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Deskripsi Ringkat Profil</label><textarea id="edit-singkat" rows="1" class="w-full px-3 py-2 border rounded-xl text-xs focus:outline-blue-600"></textarea></div>
+                <div class="md:col-span-2"><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Visi & Misi</label><textarea id="edit-visimisi" rows="2" class="w-full px-3 py-2 border rounded-xl text-xs focus:outline-blue-600"></textarea></div>
+                <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Program Kerja (Pisahkan dengan koma `,` )</label><textarea id="edit-kegiatan" rows="2" class="w-full px-3 py-2 border rounded-xl text-xs focus:outline-blue-600"></textarea></div>
+                <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Prestasi Utama (Pisahkan dengan koma `,` )</label><textarea id="edit-prestasi" rows="2" class="w-full px-3 py-2 border rounded-xl text-xs focus:outline-blue-600"></textarea></div>
+            </div>
+            <div class="flex justify-end pt-2"><button id="btn-save-profile" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-6 py-2.5 rounded-xl shadow-md">Simpan Perubahan Data & Visual</button></div>
+        </div>
+    </div>
+
+    <!-- ====== SECTION 2: BERITA UTAMA TIMELINE ====== -->
+    <section id="berita-section" class="max-w-6xl mx-auto w-full px-6 pt-10">
+        <div class="border-b border-slate-200 pb-3 mb-6">
+            <h2 class="text-sm font-extrabold text-slate-800 tracking-tight flex items-center gap-2 uppercase tracking-wider"><i class="fa-solid fa-bullhorn text-blue-600"></i> Informasi & Berita Utama Terbaru</h2>
+        </div>
+        <div id="news-feed-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- ====== SECTION 3: DIREKTORI UTAMA 13 ESKUL ====== -->
+    <section id="sub-menu-ekskul" class="max-w-6xl mx-auto w-full px-6 py-12 flex-grow">
+        <div class="border-b border-slate-200 pb-4 flex flex-col md:flex-row justify-between items-center gap-4 mb-8">
+            <div class="flex items-center gap-2 self-start md:self-center">
+                <i class="fa-solid fa-layer-group text-blue-600 text-sm"></i>
+                <h2 class="text-sm font-extrabold text-slate-800 uppercase tracking-wider">Direktori Resmi Ekstrakurikuler</h2>
+            </div>
+            <!-- Filter Tabs -->
+            <div class="flex flex-wrap gap-2" id="filter-container">
+                <button id="tab-semua" class="tab-btn px-4 py-1.5 text-xs font-bold rounded-full bg-blue-600 text-white shadow-sm transition-all">Semua</button>
+                <button id="tab-utama" class="tab-btn px-4 py-1.5 text-xs font-medium rounded-full text-slate-600 bg-slate-100 hover:bg-slate-200/70 transition-all">Inti / Osis-MPK</button>
+                <button id="tab-bakat" class="tab-btn px-4 py-1.5 text-xs font-medium rounded-full text-slate-600 bg-slate-100 hover:bg-slate-200/70 transition-all">Seni & Olahraga</button>
+                <button id="tab-khusus" class="tab-btn px-4 py-1.5 text-xs font-medium rounded-full text-slate-600 bg-slate-100 hover:bg-slate-200/70 transition-all">Minat & Keahlian</button>
+            </div>
+        </div>
+        
+        <div id="eskul-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- ====== MODAL DETAIL VIEW ESKUL ====== -->
+    <div id="eskul-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] overflow-y-auto shadow-2xl flex flex-col">
+            <div class="h-44 w-full relative bg-slate-100 flex-shrink-0">
+                <img id="modal-banner-img" src="" alt="Banner Eskul" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
+                <button id="btn-close-detail" class="absolute top-4 right-4 bg-white/20 hover:bg-white/40 text-white backdrop-blur-md rounded-full p-2 transition-all"><i class="fa-solid fa-xmark text-lg"></i></button>
+                
+                <div class="absolute bottom-4 left-6 flex items-center gap-3 text-white">
+                    <div id="modal-icon-bg" class="w-10 h-10 rounded-xl flex items-center justify-center text-white text-lg font-bold shadow-md">
+                        <i id="modal-icon"></i>
+                    </div>
+                    <div>
+                        <h3 id="modal-title" class="text-sm font-bold text-white leading-tight drop-shadow-md"></h3>
+                        <span id="modal-tag" class="text-[9px] font-bold uppercase tracking-wider text-blue-200 drop-shadow-md"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 space-y-6 overflow-y-auto">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="bg-slate-50 rounded-xl p-4 border">
+                        <h4 class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Profil Singkat</h4>
+                        <p id="modal-desc" class="text-xs text-slate-600 leading-relaxed"></p>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-4 border">
+                        <h4 class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Visi & Misi</h4>
+                        <p id="modal-visimisi" class="text-xs text-slate-600 leading-relaxed italic"></p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl border p-4">
+                    <h4 class="text-[10px] font-bold text-slate-400 mb-3 uppercase tracking-wider border-b pb-2">Struktur Pengurus</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div class="bg-slate-50 p-3 rounded-xl border">
+                            <span class="text-[9px] text-slate-400 block font-bold uppercase">Pembina</span>
+                            <div id="modal-pembina-container" class="text-slate-800 font-semibold space-y-1 mt-1"></div>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border">
+                            <span class="text-[9px] text-slate-400 block font-bold uppercase">Ketua / Kapten</span>
+                            <span id="modal-ketua" class="text-slate-800 font-semibold mt-1 block"></span>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border flex flex-col justify-between">
+                            <span class="text-[9px] text-slate-400 font-bold uppercase">Jumlah Anggota</span>
+                            <span id="modal-anggota" class="text-blue-600 text-xs font-bold mt-1 block"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="space-y-2">
+                        <h4 class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Program Kerja Utama</h4>
+                        <div class="bg-slate-50 border rounded-xl p-3 max-h-[160px] overflow-y-auto"><ul id="modal-kegiatan-list" class="space-y-2 text-xs text-slate-600"></ul></div>
+                    </div>
+                    <div class="space-y-2">
+                        <h4 class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Daftar Prestasi</h4>
+                        <div id="modal-prestasi-list" class="space-y-2 max-h-[160px] overflow-y-auto"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== MODAL VIEW EXPAND TIMELINE BERITA ====== -->
+    <div id="news-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[80vh] overflow-y-auto shadow-2xl p-6 relative flex flex-col">
+            <div class="flex items-center justify-between border-b pb-3 mb-4">
+                <div class="flex items-center gap-2">
+                    <span id="news-modal-badge" class="text-[9px] font-extrabold px-2 py-0.5 rounded"></span>
+                    <span id="news-modal-time" class="text-[10px] text-slate-400"></span>
+                </div>
+                <button id="btn-close-news" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="space-y-3 flex-grow">
+                <h3 id="news-modal-title" class="text-sm font-extrabold text-slate-800 leading-snug"></h3>
+                <div class="p-4 bg-slate-50 border rounded-xl">
+                    <p id="news-modal-content" class="text-xs text-slate-600 whitespace-pre-wrap leading-relaxed"></p>
+                </div>
+                <div id="news-modal-link-box" class="pt-2 hidden">
+                    <a id="news-modal-link" href="#" target="_blank" class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-600 border border-blue-100 px-3 py-2 rounded-xl text-xs font-bold hover:bg-blue-100 transition-all w-full justify-center">
+                        <i class="fa-solid fa-link"></i> Buka Tautan Lampiran Berkas Berita
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== MODAL LOGIN ====== -->
+    <div id="login-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-key text-blue-600 mr-1.5"></i> Log In Panel Pengurus</h3>
+                <button id="btn-close-login" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="space-y-3">
+                <input type="text" id="username-field" placeholder="Username eskul" class="w-full px-3 py-2 border rounded-xl text-xs focus:outline-blue-500">
+                <input type="password" id="password-field" placeholder="Password" class="w-full px-3 py-2 border rounded-xl text-xs focus:outline-blue-500">
+                <div id="login-error" class="text-red-500 text-[11px] font-medium hidden">❌ Akun tidak terdaftar.</div>
+                <button id="btn-do-login" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs shadow-md">Masuk</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-[#0f172a] text-slate-400 text-center py-6 text-xs mt-auto border-t border-slate-900">
+        <p>© 2026 EKSKULPEDIA - SMA Negeri 11 Makassar.</p>
+    </footer>
+
+    <!-- ====== MAIN DATABASE FIREBASE SYSTEM ====== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+        import { getDatabase, ref, set, push, onValue, remove } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-database.js";
+        const firebaseConfig = {
+            apiKey: "AIzaSyBYysTA8Ec0gjjlD9s9Q1pe05dHMllzUPg",
+            authDomain: "apn-6a.firebaseapp.com",
+            databaseURL: "https://apn-6a-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "apn-6a",
+            storageBucket: "apn-6a.firebasestorage.app",
+            messagingSenderId: "770228471199",
+            appId: "1:770228471199:web:441cfffbc1fcd56bf1e9aa",
+            measurementId: "G-J5PJ71MF6T"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        const akunEskul = {
+            'superadmin': 'admin11makassar',
+            'sunrise': 'sunrise11', 'smansesfc': 'smansesfc11', 'impesa': 'impesa11',
+            'eleveners': 'eleveners11', 'ikrambi': 'ikrambi11', 'paskibra': 'paskibra11',
+            'lemkari': 'lemkari11', 'elite': 'elite11', 'tapaksuci': 'tapaksuci11',
+            'mpk': 'mpk11', 'osis': 'osis11', 'elitecom': 'elitecom11', 'pmrwira': 'pmrwira11'
+        };
+
+        let globalEskulList = {};
+        let currentActiveUser = null;
+        let isSuperAdminMode = false;
+
+        const eskulGrid = document.getElementById('eskul-grid');
+        const loginModal = document.getElementById('login-modal');
+        const detailModal = document.getElementById('eskul-modal');
+        const newsModal = document.getElementById('news-modal');
+        const newsFeedContainer = document.getElementById('news-feed-container');
+        const dashboardPengurus = document.getElementById('dashboard-pengurus');
+        const superadminSelectorBox = document.getElementById('superadmin-selector-box');
+        const superadminTargetSelect = document.getElementById('superadmin-target-select');
+
+        // Sinkronisasi data real-time
+        onValue(ref(db, 'direktori_ekskul'), (snapshot) => {
+            if (snapshot.exists()) {
+                globalEskulList = snapshot.val();
+                const activeTabBtn = document.querySelector('.tab-btn.bg-blue-600');
+                const activeTab = activeTabBtn ? activeTabBtn.id.replace('tab-', '') : 'semua';
+                filterAndRender(activeTab);
+                buildSuperAdminDropdown(Object.values(globalEskulList));
+                if (currentActiveUser) {
+                    currentActiveUser = globalEskulList[currentActiveUser.id];
+                }
+            }
+        });
+
+        function buildSuperAdminDropdown(items) {
+            const currentSelected = superadminTargetSelect.value;
+            superadminTargetSelect.innerHTML = '';
+            items.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.id;
+                opt.innerText = item.nama;
+                superadminTargetSelect.appendChild(opt);
+            });
+            if (currentSelected && globalEskulList[currentSelected]) {
+                superadminTargetSelect.value = currentSelected;
+            }
+        }
+
+        superadminTargetSelect.onchange = (e) => {
+            const targetId = e.target.value;
+            currentActiveUser = globalEskulList[targetId];
+            document.getElementById('dash-nama-eskul').innerText = currentActiveUser.nama;
+            if (!panelEditProfil.classList.contains('hidden')) {
+                loadProfileFormValues();
+            }
+        };
+
+        function renderDirectoryCards(items) {
+            eskulGrid.innerHTML = '';
+            if (items.length === 0) {
+                eskulGrid.innerHTML = `<div class="col-span-full text-center text-slate-400 text-xs py-8">Tidak ada eskul dalam kategori ini.</div>`;
+                return;
+            }
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md transition-all";
+                card.innerHTML = `
+                    <div>
+                        <div class="h-32 w-full bg-slate-100 relative overflow-hidden">
+                            <img src="${item.foto}" alt="${item.nama}" class="w-full h-full object-cover">
+                            <div class="absolute top-3 left-3">
+                                <span class="${item.badge} text-[8px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider shadow-sm">${item.tag}</span>
+                            </div>
+                        </div>
+                        <div class="p-5 space-y-3 relative">
+                            <div class="w-10 h-10 rounded-xl ${item.warna} flex items-center justify-center text-white text-base shadow-sm absolute -top-5 right-5 border-2 border-white">
+                                <i class="fa-solid ${item.icon}"></i>
+                            </div>
+                            <div class="space-y-1 mt-1">
+                                <h3 class="font-bold text-slate-800 text-xs md:text-sm leading-snug pr-8">${item.nama}</h3>
+                                <p class="text-[11px] text-slate-400 font-medium line-clamp-2 leading-relaxed">${item.singkat}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5 flex justify-end items-center">
+                        <button class="btn-detail ${item.textWarna || 'text-blue-600'} hover:opacity-80 text-xs font-bold transition-all flex items-center gap-1">Detail Profil <span class="text-xs">➔</span></button>
+                    </div>`;
+                card.querySelector('.btn-detail').onclick = () => openEskulDetail(item);
+                eskulGrid.appendChild(card);
+            });
+        }
+
+        function filterAndRender(tab) {
+            const allItems = Object.values(globalEskulList);
+            if (tab === 'semua') {
+                renderDirectoryCards(allItems);
+            } else {
+                renderDirectoryCards(allItems.filter(item => item.kategori === tab));
+            }
+        }
+
+        const tabs = ['semua', 'utama', 'bakat', 'khusus'];
+        tabs.forEach(tab => {
+            document.getElementById(`tab-${tab}`).onclick = (e) => {
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    b.className = "tab-btn px-4 py-1.5 text-xs font-medium rounded-full text-slate-600 bg-slate-100 hover:bg-slate-200/70 transition-all";
+                });
+                e.target.className = "tab-btn px-4 py-1.5 text-xs font-bold rounded-full bg-blue-600 text-white shadow-sm transition-all";
+                filterAndRender(tab);
+            };
+        });
+
+        function openEskulDetail(item) {
+            document.getElementById('modal-title').innerText = item.nama;
+            document.getElementById('modal-tag').innerText = item.tag;
+            document.getElementById('modal-banner-img').src = item.foto;
+            document.getElementById('modal-icon-bg').className = `w-10 h-10 rounded-xl flex items-center justify-center text-white text-lg font-bold shadow-md ${item.warna}`;
+            document.getElementById('modal-icon').className = `fa-solid ${item.icon}`;
+            document.getElementById('modal-desc').innerText = item.singkat;
+            document.getElementById('modal-visimisi').innerText = item.visimisi;
+            document.getElementById('modal-ketua').innerText = item.ketua;
+            document.getElementById('modal-anggota').innerText = item.anggota;
+
+            const pembinaContainer = document.getElementById('modal-pembina-container');
+            pembinaContainer.innerHTML = '';
+            if (item.pembina) {
+                const daftarPembina = item.pembina.split(/,(?=\s*[A-Z][a-z\s]*\.)|(?:\n)|(?:\/)/g);
+                daftarPembina.forEach((pembinaNama, index) => {
+                    let namaClean = pembinaNama.trim();
+                    if(namaClean.startsWith(',')) namaClean = namaClean.substring(1).trim();
+                    if(namaClean) {
+                        pembinaContainer.innerHTML += `<div class="text-xs text-slate-800 font-semibold flex items-center gap-1">
+                            <span class="text-[9px] ${item.badge} px-1 rounded font-bold">${index + 1}</span> ${namaClean}
+                        </div>`;
+                    }
+                });
+            } else { pembinaContainer.innerHTML = `<span class="text-slate-400 italic text-xs">Belum diisi</span>`; }
+
+            const prokerList = document.getElementById('modal-kegiatan-list');
+            prokerList.innerHTML = '';
+            if(item.kegiatan) {
+                const kegs = Array.isArray(item.kegiatan) ? item.kegiatan : Object.values(item.kegiatan);
+                kegs.forEach(keg => {
+                    prokerList.innerHTML += `<li class="flex items-start gap-2 bg-white p-2 rounded-lg border border-slate-200"><span class="w-4 h-4 rounded-full ${item.badge} flex items-center justify-center text-[10px] mt-0.5 flex-shrink-0">✓</span><span class="font-medium text-slate-700">${keg}</span></li>`;
+                });
+            }
+
+            const prestasiList = document.getElementById('modal-prestasi-list');
+            prestasiList.innerHTML = '';
+            if(item.prestasi) {
+                const prests = Array.isArray(item.prestasi) ? item.prestasi : Object.values(item.prestasi);
+                prests.forEach(pres => {
+                    prestasiList.innerHTML += `<div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 shadow-sm"><p class="text-slate-700 font-semibold text-[11px] leading-tight"><i class="fa-solid fa-trophy text-amber-500 mr-1"></i>${pres}</p></div>`;
+                });
+            }
+
+            detailModal.classList.remove('hidden');
+            setTimeout(() => { detailModal.classList.remove('opacity-0'); }, 10);
+        }
+
+        function openNewsDetail(news, timeFormatted) {
+            document.getElementById('news-modal-badge').innerText = news.eskulNama;
+            document.getElementById('news-modal-badge').className = `${news.badgeColor} text-[9px] font-extrabold px-2 py-0.5 rounded`;
+            document.getElementById('news-modal-time').innerText = timeFormatted;
+            document.getElementById('news-modal-title').innerText = news.judul;
+            document.getElementById('news-modal-content').innerText = news.isi;
+
+            const linkBox = document.getElementById('news-modal-link-box');
+            if (news.link) {
+                linkBox.classList.remove('hidden');
+                document.getElementById('news-modal-link').href = news.link;
+            } else { linkBox.classList.add('hidden'); }
+
+            newsModal.classList.remove('hidden');
+            setTimeout(() => { newsModal.classList.remove('opacity-0'); }, 10);
+        }
+
+        const btnTabPost = document.getElementById('btn-tab-post');
+        const btnTabProfile = document.getElementById('btn-tab-profile');
+        const panelUnggahBerita = document.getElementById('panel-unggah-berita');
+        const panelEditProfil = document.getElementById('panel-edit-profil');
+
+        btnTabPost.onclick = () => {
+            btnTabPost.className = "px-4 py-2 text-xs font-bold border-b-2 border-emerald-600 text-emerald-700";
+            btnTabProfile.className = "px-4 py-2 text-xs font-medium text-slate-500 hover:text-slate-800";
+            panelUnggahBerita.classList.remove('hidden'); panelEditProfil.classList.add('hidden');
+        };
+
+        btnTabProfile.onclick = () => {
+            btnTabProfile.className = "px-4 py-2 text-xs font-bold border-b-2 border-blue-600 text-blue-700";
+            btnTabPost.className = "px-4 py-2 text-xs font-medium text-slate-500 hover:text-slate-800";
+            panelEditProfil.classList.remove('hidden'); panelUnggahBerita.classList.add('hidden');
+            loadProfileFormValues();
+        };
+
+        function loadProfileFormValues() {
+            if (currentActiveUser) {
+                document.getElementById('edit-foto').value = currentActiveUser.foto || '';
+                document.getElementById('edit-pembina').value = currentActiveUser.pembina || '';
+                document.getElementById('edit-ketua').value = currentActiveUser.ketua || '';
+                document.getElementById('edit-anggota').value = currentActiveUser.anggota || '';
+                document.getElementById('edit-singkat').value = currentActiveUser.singkat || '';
+                document.getElementById('edit-visimisi').value = currentActiveUser.visimisi || '';
+                document.getElementById('edit-kegiatan').value = currentActiveUser.kegiatan ? (Array.isArray(currentActiveUser.kegiatan) ? currentActiveUser.kegiatan.join(', ') : Object.values(currentActiveUser.kegiatan).join(', ')) : '';
+                document.getElementById('edit-prestasi').value = currentActiveUser.prestasi ? (Array.isArray(currentActiveUser.prestasi) ? currentActiveUser.prestasi.join(', ') : Object.values(currentActiveUser.prestasi).join(', ')) : '';
+                
+                // Load value warna tema & ikon yang tersimpan di DB ke dropdown select
+                if (currentActiveUser.warna && currentActiveUser.textWarna && currentActiveUser.badge) {
+                    const gabunganWarna = `${currentActiveUser.warna}|${currentActiveUser.textWarna}|${currentActiveUser.badge}`;
+                    document.getElementById('edit-warna-tema').value = gabunganWarna;
+                }
+                if (currentActiveUser.icon) {
+                    document.getElementById('edit-ikon-tema').value = currentActiveUser.icon;
+                }
+            }
+        }
+
+        document.getElementById('btn-save-profile').onclick = () => {
+            if(!currentActiveUser) return;
+            
+            // Memisahkan string gabungan warna tema dari format "bg-X|text-X|bg-X text-X"
+            const warnaSelected = document.getElementById('edit-warna-tema').value.split('|');
+            const iconSelected = document.getElementById('edit-ikon-tema').value;
+
+            const updatedFields = {
+                ...currentActiveUser,
+                warna: warnaSelected[0],
+                textWarna: warnaSelected[1],
+                badge: warnaSelected[2],
+                icon: iconSelected,
+                foto: document.getElementById('edit-foto').value.trim(),
+                pembina: document.getElementById('edit-pembina').value.trim(),
+                textWarna: warnaSelected[1],
+                ketua: document.getElementById('edit-ketua').value.trim(),
+                anggota: document.getElementById('edit-anggota').value.trim(),
+                singkat: document.getElementById('edit-singkat').value.trim(),
+                visimisi: document.getElementById('edit-visimisi').value.trim(),
+                kegiatan: document.getElementById('edit-kegiatan').value.split(',').map(item => item.trim()).filter(item => item !== ""),
+                prestasi: document.getElementById('edit-prestasi').value.split(',').map(item => item.trim()).filter(item => item !== "")
+            };
+            
+            set(ref(db, `direktori_ekskul/${currentActiveUser.id}`), updatedFields).then(() => { 
+                alert(`✨ Desain Visual & Data Profil ${currentActiveUser.nama} Berhasil Diperbarui!`); 
+                currentActiveUser = updatedFields; 
+            });
+        };
+
+        document.getElementById('btn-open-login').onclick = () => { loginModal.classList.remove('hidden'); setTimeout(() => { loginModal.classList.remove('opacity-0'); }, 10); };
+        document.getElementById('btn-close-login').onclick = () => { loginModal.classList.add('opacity-0'); setTimeout(() => loginModal.classList.add('hidden'), 300); };
+        document.getElementById('btn-close-detail').onclick = () => { detailModal.classList.add('opacity-0'); setTimeout(() => detailModal.classList.add('hidden'), 300); };
+        document.getElementById('btn-close-news').onclick = () => { newsModal.classList.add('opacity-0'); setTimeout(() => newsModal.classList.add('hidden'), 300); };
+
+        document.getElementById('btn-do-login').onclick = () => {
+            const userIn = document.getElementById('username-field').value.trim().toLowerCase();
+            const passIn = document.getElementById('password-field').value;
+            
+            if (akunEskul[userIn] && akunEskul[userIn] === passIn) {
+                loginModal.classList.add('opacity-0'); 
+                setTimeout(() => loginModal.classList.add('hidden'), 300);
+                dashboardPengurus.classList.remove('hidden');
+                
+                if (userIn === 'superadmin') {
+                    isSuperAdminMode = true;
+                    superadminSelectorBox.classList.remove('hidden');
+                    currentActiveUser = globalEskulList['osis'];
+                    document.getElementById('dash-nama-eskul').innerText = currentActiveUser.nama;
+                    document.getElementById('nav-auth-section').innerHTML = `<span class="text-[11px] bg-purple-500/10 text-purple-400 px-3 py-1.5 rounded-xl font-bold border border-purple-500/20">👑 SUPER ADMIN SYSTEM</span>`;
+                } else {
+                    isSuperAdminMode = false;
+                    superadminSelectorBox.classList.add('hidden');
+                    currentActiveUser = globalEskulList[userIn];
+                    document.getElementById('dash-nama-eskul').innerText = currentActiveUser.nama;
+                    document.getElementById('nav-auth-section').innerHTML = `<span class="text-[11px] bg-blue-500/10 text-blue-400 px-3 py-1.5 rounded-xl font-bold border border-blue-500/20">🟢 Admin: ${currentActiveUser.id.toUpperCase()}</span>`;
+                }
+                if (!panelEditProfil.classList.contains('hidden')) loadProfileFormValues();
+            } else { 
+                document.getElementById('login-error').classList.remove('hidden'); 
+            }
+        };
+
+        document.getElementById('btn-submit-news').onclick = () => {
+            const title = document.getElementById('news-title-input').value.trim();
+            const content = document.getElementById('news-content-input').value.trim();
+            const link = document.getElementById('news-link-input').value.trim();
+            if (!title || !content) { alert("Data pengumuman belum lengkap!"); return; }
+            push(ref(db, 'berita_ekskul'), {
+                eskulId: currentActiveUser.id, eskulNama: currentActiveUser.nama,
+                badgeColor: currentActiveUser.badge, iconClass: currentActiveUser.icon,
+                judul: title, isi: content, link: link || "", timestamp: Date.now()
+            }).then(() => {
+                document.getElementById('news-title-input').value = ''; document.getElementById('news-content-input').value = ''; document.getElementById('news-link-input').value = '';
+                alert(`🎉 Pengumuman untuk ${currentActiveUser.nama} berhasil diposting!`);
+            });
+        };
+
+        onValue(ref(db, 'berita_ekskul'), (snapshot) => {
+    newsFeedContainer.innerHTML = ''; // Kosongkan container sebelum mengisi ulang
+    
+    if (snapshot.exists()) {
+        const data = snapshot.val();
+        
+        Object.keys(data).forEach(key => {
+            const news = data[key];
+            const time = new Date(news.timestamp || Date.now()).toLocaleString('id-ID', { hour:'2-digit', minute:'2-digit', day:'numeric', month:'short' });
+            
+            // Logika Hak Akses: Tombol hapus hanya muncul jika login sebagai Superadmin 
+            // ATAU jika ID user cocok dengan eskulId berita tersebut.
+            let isOwnerOrAdmin = false;
+            if (currentActiveUser) {
+                if (currentActiveUser.role === 'superadmin' || currentActiveUser.id === news.eskulId) {
+                    isOwnerOrAdmin = true;
+                }
+            }
+            
+            const card = document.createElement('div');
+            card.className = "bg-white rounded-2xl border p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-all";
+            
+            card.innerHTML = `
+                <div class="cursor-pointer" onclick='window.openNewsDetail(${JSON.stringify(news)}, "${time}")'>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="${news.badgeColor} text-[9px] font-extrabold px-2 py-0.5 rounded">${news.eskulNama}</span>
+                        <span class="text-[10px] text-slate-400">${time}</span>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-sm mb-1">${news.judul}</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed line-clamp-3">${news.isi}</p>
+                </div>
+                ${isOwnerOrAdmin ? `
+                <div class="mt-4 pt-3 border-t flex items-center justify-end">
+                    <button onclick="hapusBerita('${key}')" class="text-[10px] bg-red-50 text-red-600 font-bold px-3 py-1 rounded-lg hover:bg-red-100 transition-colors">
+                        <i class="fa-solid fa-trash"></i> Hapus
+                    </button>
+                </div>` : ''}
+            `;
+            newsFeedContainer.appendChild(card);
+        });
+    } else {
+        newsFeedContainer.innerHTML = `<div class="col-span-full text-center text-slate-400 text-xs py-4">Belum ada pengumuman.</div>`;
+    }
+});
+
+        window.onclick = function(e) {
+            if (e.target == detailModal || e.target == loginModal || e.target == newsModal) {
+                detailModal.classList.add('opacity-0'); loginModal.classList.add('opacity-0'); newsModal.classList.add('opacity-0');
+                setTimeout(() => { detailModal.classList.add('hidden'); loginModal.classList.add('hidden'); newsModal.classList.add('hidden'); }, 300);
+            }
+        };
+        // Pastikan remove sudah di-import di baris paling atas!
+// import { ..., remove } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-database.js";
+
+        window.hapusBerita = (key) => {
+            if (confirm("Apakah kamu yakin ingin menghapus pengumuman ini?")) {
+                remove(ref(db, 'berita_ekskul/' + key))
+                    .then(() => {
+                        alert("Berita berhasil dihapus!");
+                    })
+                    .catch((error) => {
+                        alert("Gagal menghapus: " + error.message);
+                    });
+            }
+        };
+
+        window.openNewsDetail = (news, time) => {
+            // Sesuaikan dengan fungsi modal detail Anda
+            console.log("Membuka detail:", news);
+        };
+    </script>
+</body>
+</html>
